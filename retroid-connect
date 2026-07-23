@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+
+# retroid-connect
+# Script para conectar y controlar la Retroid Pocket 4 Pro usando scrcpy y KDialog
+# V3: GUI KDialog
+
+DEVICE_SERIAL="JY202402050102726"
+
+# Comprobar dependencias
+if ! command -v adb &> /dev/null; then
+    kdialog --error "Error: 'adb' no está instalado o no está en el PATH." --title "🎮 Retroid Connect"
+    exit 1
+fi
+
+if ! command -v scrcpy &> /dev/null; then
+    kdialog --error "Error: 'scrcpy' no está instalado o no está en el PATH." --title "🎮 Retroid Connect"
+    exit 1
+fi
+
+function get_device_state() {
+    adb devices | grep -w "$DEVICE_SERIAL" | awk '{print $2}'
+}
+
+while true; do
+    STATE=$(get_device_state)
+    
+    if [[ -z "$STATE" ]]; then
+        STATUS_MSG="🔴 No conectada"
+        CAN_CONNECT=false
+    elif [[ "$STATE" == "unauthorized" ]]; then
+        STATUS_MSG="🟡 Esperando autorización (Acepta el prompt en la consola)"
+        CAN_CONNECT=false
+    elif [[ "$STATE" == "device" ]]; then
+        STATUS_MSG="🟢 Conectada"
+        CAN_CONNECT=true
+    else
+        STATUS_MSG="⚠️ Estado desconocido: $STATE"
+        CAN_CONNECT=false
+    fi
+
+    # Mostrar KDialog
+    # Usamos --yesno para simular los botones [Conectar] y [Cancelar]
+    kdialog --yesno "Retroid Pocket 4 Pro\n\nEstado: $STATUS_MSG" \
+            --yes-label "Conectar" \
+            --no-label "Cancelar" \
+            --title "🎮 Retroid Connect"
+    
+    RESPONSE=$?
+
+    # Si presiona Cancelar (1) o cierra la ventana (2)
+    if [ $RESPONSE -ne 0 ]; then
+        exit 0
+    fi
+
+    # Si presiona Conectar
+    if [ "$CAN_CONNECT" = true ]; then
+        break
+    else
+        if [[ -z "$STATE" ]]; then
+            kdialog --msgbox "La Retroid no está conectada.\nPor favor, conéctala por USB." --title "🎮 Retroid Connect"
+        elif [[ "$STATE" == "unauthorized" ]]; then
+            kdialog --msgbox "La Retroid no está autorizada.\nPor favor, desbloquea la pantalla de la consola y acepta el prompt de autorización RSA (Permitir depuración USB)." --title "🎮 Retroid Connect"
+        else
+            kdialog --msgbox "Estado desconocido. No se puede conectar." --title "🎮 Retroid Connect"
+        fi
+        # Vuelve a iterar el bucle para actualizar el estado
+    fi
+done
+
+# Si salimos del bucle, estamos listos para conectar
+# Mostrar notificación pasiva de iniciando scrcpy
+kdialog --passivepopup "Iniciando scrcpy..." 3 --title "🎮 Retroid Connect"
+
+# Ejecutar scrcpy
+scrcpy \
+  --serial "$DEVICE_SERIAL" \
+  --max-size=1920 \
+  --max-fps=60 \
+  --video-bit-rate=16M \
+  --audio-codec=opus \
+  --audio-bit-rate=128K \
+  --window-title="Retroid Pocket 4 Pro"
+
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -ne 0 ]; then
+    kdialog --error "scrcpy se cerró inesperadamente o el dispositivo se desconectó.\nCódigo de error: $EXIT_CODE" --title "🎮 Retroid Connect"
+fi
+
+exit $EXIT_CODE

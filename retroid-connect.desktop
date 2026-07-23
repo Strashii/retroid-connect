@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Retroid Pocket 4 Pro
+Comment=Connect and mirror Retroid Pocket 4 Pro using scrcpy
+Exec=/home/rileystrauss/.local/bin/retroid-connect
+Icon=input-gaming
+Type=Application
+Categories=Game;Utility;
+Terminal=false
