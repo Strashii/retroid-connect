@@ -1,6 +1,11 @@
 # Retroid Connect
 
-A lightweight KDE launcher for connecting a Retroid Pocket 4 Pro to Linux via ADB and scrcpy, optimized for gaming and Discord screen sharing.
+A simple KDE launcher for connecting my Retroid Pocket 4 Pro via ADB and scrcpy. Mostly here so future me doesn't have to figure this shit out again.
+
+I made this because I'm lazy and didn't want to figure out how my own setup works again later.
+So I put it on GitHub.
+
+Basically, this is my personal digital junk drawer. If it works, don't touch it.
 
 ## Features
 - ✓ **ADB device detection**
