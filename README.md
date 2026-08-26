@@ -1,3 +1,8 @@
+# [DEPRECATED] Retroid Connect
+
+> [!WARNING]
+> This project has been deprecated in favor of **[Retroid Hub](https://github.com/Strashii/RetroidHub)**. Please use Retroid Hub for all future updates and features.
+
 # Retroid Connect
 
 A simple KDE launcher for connecting my Retroid Pocket 4 Pro via ADB and scrcpy. Mostly here so future me doesn't have to figure this shit out again.
